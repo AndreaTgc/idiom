@@ -1,1 +1,6 @@
+# build folder for CMake
 build/
+# no idea where this comes from
+.cache/
+# basic stuff that is good to ignore
+*.o
