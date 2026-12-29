@@ -49,10 +49,22 @@ static inline int Clz32(uint32_t x)
   return n;
 }
 
+static inline int Ctz32(uint32_t x)
+{
+  if (x == 0) { return 32; }
+  return 31 - Clz32(x & (~x + 1));
+}
+
 static inline int Clz64(uint64_t x)
 {
   uint32_t high = (uint32_t)(x >> 32);
   return high != 0? Clz32(high) : 32 + Clz32((uint32_t)(x));
+}
+
+static inline int Ctz64(uint64_t x)
+{
+  uint32_t low = (uint32_t)(x);
+  return low ? Ctz32(low) : 32 + Ctz32((uint32_t)(x >> 32));
 }
 
 #endif // IDIOM_BITS_H

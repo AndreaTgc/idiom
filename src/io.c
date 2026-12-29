@@ -82,6 +82,7 @@ ErrorCode ReaderTake(Reader *r, size_t size, Str *out)
 
 static ErrorCode ReaderMore(Reader *r)
 {
+  ErrorCode err;
   size_t old_end;
   if (r == NULL) { return kErrInvalidParam; }
   if (r->error != kErrNone) { return r->error; }
@@ -92,7 +93,9 @@ static ErrorCode ReaderMore(Reader *r)
     r->start = 0;
   }
   old_end = r->end;
-  r->error = r->fill(r);
-  ASSERT(r->error != kErrNone || r->end > old_end);
-  return r->error;
+  err = r->fill(r);
+  ASSERT(r->end >= old_end && r->end <= r->capacity);
+  if (err == kErrNone && r->end == old_end) { err = kErrWouldBlock; }
+  if (err != kErrWouldBlock) { r->error = err; }
+  return err;
 }

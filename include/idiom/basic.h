@@ -47,6 +47,7 @@ void AssertFailure(const char *cond, const char *file, size_t line);
   X(CannotParse)                                                               \
   X(DoNotExist)                                                                \
   X(EndOfFile)                                                                 \
+  X(WouldBlock)                                                                \
   X(IO)
 
 typedef enum {
