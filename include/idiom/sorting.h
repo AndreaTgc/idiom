@@ -12,6 +12,7 @@ typedef int (*SortCmpFunc)(const void *, const void *);
 
 // A sort implementation for any type, it guarantees O(n * log(n)) for time
 // complexity and does not perform any allocation during the sorting
+// NOTE: This sort is not stable
 ErrorCode Sort(void *buff, size_t n_items, size_t item_size, SortCmpFunc fn);
 
 #endif // IDIOM_SORTING_H

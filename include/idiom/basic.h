@@ -13,6 +13,8 @@
 #ifdef BUILD_RELEASE
   #define ASSERT(c) ((void)(c))
 #else
+  // For non release builds, the user has to provide their own implementation of
+  // the assertion failure.
   #define ASSERT(c) ((c) ? (void)0 : AssertFailure(#c, __FILE__, __LINE__))
 #endif
 
@@ -50,7 +52,7 @@ void AssertFailure(const char *cond, const char *file, size_t line);
   X(WouldBlock)                                                                \
   X(IO)
 
-typedef enum {
+typedef enum ErrorCode {
 #define XMACRO_ERRORCODE_GENERATE_NAME(x) kErr##x,
   XMACRO_ERRORCODE_LIST(XMACRO_ERRORCODE_GENERATE_NAME)
 #undef XMACRO_ERRORCODE_GENERATE_NAME 

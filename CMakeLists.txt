@@ -11,6 +11,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(IDIOM_CORE_SOURCES
   src/basic.c
   src/io.c
+  src/random.c
   src/memory.c
   src/format.c
   src/strings.c

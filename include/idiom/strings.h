@@ -8,7 +8,7 @@
 // freestanding implementations) so I just ended up rewriting a small set of
 // functions i actually use.
 // See CharTraitsTable to learn more about how these are used
-typedef enum {
+typedef enum CharTrait {
   kCharTraitDigit = 1 << 0,
   kCharTraitUpper = 1 << 1,
   kCharTraitLower = 1 << 2,

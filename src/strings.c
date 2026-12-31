@@ -93,7 +93,7 @@ ErrorCode StrToInt(Str s, int *out)
 
   if (s.data[index] == '-') { negative = true; index = 1; }
   else if (s.data[index] == '+') { index = 1; }
-  if (index == s.size) { return kErrInvalidParam; }
+  if (index == s.size) { return kErrCannotParse; }
 
   for (; index < s.size; index++) {
     if (!CHAR_IS_DIGIT(s.data[index])) { return kErrCannotParse; }

@@ -6,6 +6,13 @@
 //============================================================================//
 
 //============================================================================//
+// Private helpers definition                                                 //
+//============================================================================//
+
+// Calls the drain function pointer and handles the errors gracefully
+static ErrorCode WriterDrain(Writer *w, const uint8_t *data, size_t size);
+
+//============================================================================//
 // Public interface implementation                                            // 
 //============================================================================//
 
@@ -19,8 +26,7 @@ ErrorCode WriterWrite(Writer *w, const void *data, size_t size)
     w->count += size;
     return kErrNone;
   }
-  w->error = w->drain(w, (const uint8_t *)data, size);
-  return w->error;
+  return WriterDrain(w, (const uint8_t *)data, size);
 }
 
 ErrorCode WriterWriteByte(Writer *w, char c)
@@ -37,8 +43,23 @@ ErrorCode WriterFlush(Writer *w)
 {
   if (w == NULL) { return kErrInvalidParam; }
   if (w->error != kErrNone) { return w->error; }
-  w->error = w->drain(w, NULL, 0);
-  return w->error;
+  return WriterDrain(w, NULL, 0);
+}
+
+//============================================================================//
+// Private helpers implementation                                             //
+//============================================================================//
+
+static ErrorCode WriterDrain(Writer *w, const uint8_t *data, size_t size)
+{
+  ErrorCode err = w->drain(w, data, size);
+  ASSERT(w->count <= w->capacity);
+
+  // The WouldBlock error is temporary, we do not set it as sticky error simply
+  // because we want the user to be able to try again later
+  // TODO(andrea) check if this breaks something
+  if (err != kErrWouldBlock) { w->error = err; }
+  return err;
 }
 
 //============================================================================//
@@ -61,7 +82,7 @@ ErrorCode ReaderPeek(Reader *r, size_t size, Str *out)
   if (size > r->capacity) { return kErrInvalidParam; }
   while (r->end - r->start < size) {
     ErrorCode err = ReaderMore(r);
-    if (err != kErrNone) { return err; }
+    if (err != kErrNone && r->end - r->start < size) { return err; }
   }
   out->data = (const char *)r->buffer + r->start;
   out->size = size;

@@ -24,7 +24,7 @@
 // The format kind is used to dispatch to the correct formatting function. This
 // way we do not have to specify the type of argument like we do with printf
 // but it is declared when passing the argument itself.
-typedef enum {
+typedef enum FmtArgKind {
 #define XMACRO_FMTARGKIND_GENERATE_NAME(x, y, z) kFmt##x,
   XMACRO_FMTARGKIND_LIST(XMACRO_FMTARGKIND_GENERATE_NAME)
 #undef XMACRO_FMTARGKIND_GENERATE_NAME

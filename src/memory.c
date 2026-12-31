@@ -99,6 +99,8 @@ static void *ArenaResizeImpl(Allocator *self, void *ptr, size_t old_size,
   if (new_size == 0) { return NULL; }
 
   if (ptr == NULL) {
+    // We are trying to allocate why do we have an old size?
+    if (old_size != 0) { return NULL; }
     // Allocate path, skip to the next aligned address and check if we have
     // enough memory left
     size_t room = arena->capacity - arena->used;
