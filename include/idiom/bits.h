@@ -19,22 +19,22 @@ static inline uint32_t BitMask32(unsigned width)
 
 static inline bool CheckBit32(uint32_t mask, unsigned bit)
 {
-  return (mask & ((uint32_t)1 << bit)); 
+  return (mask & AsBit32(bit)); 
 }
 
 static inline uint32_t ToggleBit32(uint32_t mask, unsigned bit)
 {
-  return (mask ^ ((uint32_t)1 << bit)); 
+  return (mask ^ AsBit32(bit)); 
 }
 
 static inline uint32_t SetBit32(uint32_t mask, unsigned bit)
 {
-  return (mask | ((uint32_t)1 << bit)); 
+  return (mask | AsBit32(bit)); 
 }
 
 static inline uint32_t ClearBit32(uint32_t mask, unsigned bit)
 {
-  return (mask & ~((uint32_t)1 << bit)); 
+  return (mask & ~AsBit32(bit)); 
 }
 
 static inline int Clz32(uint32_t x)

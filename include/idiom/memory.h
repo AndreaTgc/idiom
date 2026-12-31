@@ -1,6 +1,10 @@
 #ifndef IDIOM_MEMORY_H
 #define IDIOM_MEMORY_H
 
+// This module provides the basic utilities related to memory management, the
+// goal is to replace the string.h header and provide ways to abstract away the
+// concept of a memory allocator.
+
 #include <idiom/basic.h>
 
 //============================================================================//
@@ -19,7 +23,7 @@ bool MemoryEq(const void *p1, const void *p2, size_t bytes);
 // space to hold the number of bytes requested to be copied.
 // It also assumes that the two memory regions do not overlap.
 void *MemoryCopy(void *dst, const void *src, size_t bytes);
-#define STRUCT_COPY(dst, src) MemoryCopy(dst, src, sizeof(*dst))
+#define STRUCT_COPY(dst, src) MemoryCopy(dst, src, sizeof(*(dst)))
 
 // Pretty much the same as memory copy but safe for overlapping memory regions
 void *MemoryMove(void *dst, const void *src, size_t bytes);
@@ -27,7 +31,7 @@ void *MemoryMove(void *dst, const void *src, size_t bytes);
 // Sets all the bytes inside the slice to a desired value
 void MemorySet(void *dst, unsigned char val, size_t bytes);
 #define MEMORY_ZERO(dst, bytes) MemorySet(dst, 0, bytes)
-#define STRUCT_ZERO(s) MEMORY_ZERO(s, sizeof(*s))
+#define STRUCT_ZERO(s) MEMORY_ZERO(s, sizeof(*(s)))
 
 //============================================================================//
 // Generic allocator interface                                                //
@@ -53,6 +57,12 @@ typedef struct Allocator {
 // Arena allocator                                                            // 
 //============================================================================//
 
+// An arena allocator (also called linear allocator) works by getting a memory
+// region at startup and then gives out pieces by incrementing an internal value
+// that counts how much memory we have given away to the program.
+// This allocator has no way to free individual blocks so calling the free path
+// of a resize function inside an allocator that was fetched from an arena is a
+// no-op.
 typedef struct Arena {
   Allocator base;
   void *buffer;
@@ -96,7 +106,7 @@ static inline size_t ArenaCheckpoint(Arena *arena)
 // is less than the current internal one
 static inline void ArenaBackTo(Arena *arena, size_t marker)
 {
-  ASSERT(arena != NULL && marker < arena->capacity); arena->used = marker;
+  ASSERT(arena != NULL && marker <= arena->used); arena->used = marker;
 }
 
 #endif // IDIOM_MEMORY_H

@@ -7,6 +7,12 @@
 // Generic Writer interface                                                   //
 //============================================================================//
 
+// The writer interface is basically a generalized object that is able to write
+// data to the external world.
+// The idea is that all the text IO, wire buffers and other similar things must
+// go through a Writer. this because i want to write code that works on multiple
+// platforms and i want to be able to abstract all the OS/hardware quirks in a
+// way that allows me to have the application level code remain the same
 typedef struct Writer {
   ErrorCode (*drain)(struct Writer *self, const uint8_t *data, size_t size);
   uint8_t   *buffer;
@@ -33,6 +39,10 @@ ErrorCode WriterFlush(Writer *w);
 // Generic Reader interface                                                   //
 //============================================================================//
 
+// Just like the writer, the reader is a generic object that interfaces with the
+// outer world in order to fetch data from it.
+// This can be used for text IO, wire buffers and any other thing that can push
+// data into our application level code
 typedef struct Reader {
   ErrorCode (*fill)(struct Reader *self);
   uint8_t   *buffer;
