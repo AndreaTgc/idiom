@@ -1,4 +1,12 @@
 #include <idiom/ini.h>
+#include <idiom/format.h>
+
+//============================================================================//
+// Private helpers definition                                                 //
+//============================================================================//
+
+static ErrorCode IniWriteForSection(Writer *w, IniObj *objs, size_t n_objs,
+    size_t sect_index);
 
 //============================================================================//
 // Public interface implementation                                            //
@@ -48,8 +56,39 @@ ErrorCode IniParse(Str ini_str, IniObj *objs, size_t n_objs, size_t *out_count)
   return ini_str.size > 0 ? kErrOutOfMemory : kErrNone;
 }
 
-ErrorCode IniWrite(Writer *w, IniObj *objs, size_t n_objs)
+ErrorCode IniWrite(Writer *w, IniObj *objs, size_t n_objs, bool ordered)
 {
   if (w == NULL || (objs == NULL && n_objs)) { return kErrInvalidParam; } 
+
+  for (size_t i = 0; i < n_objs && w->error == kErrNone; i++) {
+    if (objs[i].type == kIniSection) {
+      FMT_WRITE(w, "[{}]\n", FmtMakeStr(objs[i].as.section));
+      if (!ordered) {
+        ErrorCode err = IniWriteForSection(w, objs, n_objs, i);
+        if (err != kErrNone) { return err; }
+      }
+    } else if (ordered) {
+      FMT_WRITE(w, "{}={}\n", FmtMakeStr(objs[i].as.pair.key),
+          FmtMakeStr(objs[i].as.pair.value));
+    }
+  }
+
+  return w->error;
+}
+
+//============================================================================//
+// Private helpers implementation                                             //
+//============================================================================//
+
+static ErrorCode IniWriteForSection(Writer *w, IniObj *objs, size_t n_objs,
+    size_t sect_index)
+{
+  for (size_t i = 0; i < n_objs; i++) {
+    if (objs[i].type == kIniPair && objs[i].as.pair.sect_id == sect_index) {
+      FMT_WRITE(w, "{}={}\n", FmtMakeStr(objs[i].as.pair.key),
+          FmtMakeStr(objs[i].as.pair.value));
+      if (w->error != kErrNone) { return w->error; }
+    }
+  }
   return kErrNone;
 }

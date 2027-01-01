@@ -77,6 +77,7 @@ typedef struct Str {
 // Generates a string view literal from a string literal, it's guaranteed not to
 // work with non compile time string literals so we shouldn't have any issue due
 // to the sizeof
-#define STR_LIT(x) ((Str) { ""x, sizeof(x) - 1 })
+#define STR_LIT(x) ((Str) STR_STATIC(x))
+#define STR_STATIC(x) { ""x, sizeof(x) - 1 }
 
 #endif // IDIOM_BASIC_H

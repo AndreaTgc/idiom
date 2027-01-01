@@ -9,6 +9,8 @@ typedef struct FmtOut {
   char *data;
   size_t length;
   size_t capacity;
+  Writer *writer;
+  ErrorCode error;
 } FmtOut;
 
 // Call this function when you have to write a format parameter into the string.
@@ -55,7 +57,7 @@ ErrorCode FmtBuffer(char *buff, size_t bufflen, const char *fmt,
     const FmtArg *args, size_t nargs)
 {
   ErrorCode err = kErrNone;
-  FmtOut out = { buff, 0, bufflen - 1 };
+  FmtOut out = { .data = buff, .length = 0, .capacity = bufflen - 1 };
   if (buff == NULL || fmt == NULL || (args == NULL && nargs != 0) ||
       bufflen == 0) {
     return kErrInvalidParam;
@@ -63,6 +65,17 @@ ErrorCode FmtBuffer(char *buff, size_t bufflen, const char *fmt,
   err = FmtFormatOut(&out, fmt, args, nargs);
   buff[out.length < out.capacity ? out.length : out.capacity] = '\0';
   return out.length > out.capacity ? kErrOverflow : err;
+}
+
+ErrorCode FmtWrite(Writer *w, const char *fmt, const FmtArg *args,
+    size_t nargs)
+{
+  FmtOut out = { .writer = w };
+  if (w == NULL || fmt == NULL || (args == NULL && nargs != 0)) {
+    return kErrInvalidParam;
+  }
+  ErrorCode err = FmtFormatOut(&out, fmt, args, nargs);
+  return out.error != kErrNone ? out.error : err;
 }
 
 //============================================================================//
@@ -155,9 +168,16 @@ static ErrorCode FmtWriteU64(FmtOut *out, uint64_t v, unsigned base,
 static ErrorCode FmtWriteBytes(FmtOut *out, const char *bytes, size_t n)
 {
   if (out == NULL || (bytes == NULL && n != 0)) { return kErrInvalidParam; }
+  if (out->writer != NULL) {
+    if (out->error == kErrNone) {
+      out->error = WriterWrite(out->writer, bytes, n);
+    }
+    return kErrNone;
+  }
   for (size_t i = 0; i < n && out->length + i < out->capacity; i++) {
     out->data[out->length + i] = bytes[i];
   }
+
   out->length += n;
   return kErrNone;
 }

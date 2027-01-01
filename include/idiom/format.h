@@ -2,6 +2,7 @@
 #define IDIOM_FORMAT_H
 
 #include <idiom/basic.h>
+#include <idiom/io.h>
 
 // This xmacro table is the source of truth for all the code generation below.
 // An entry is made of the formatter type name, the actual value type and the
@@ -67,5 +68,9 @@ size_t FmtCount(const char *fmt, const FmtArg *args, size_t nargs);
 ErrorCode FmtBuffer(char *buff, size_t bufflen, const char *fmt,
     const FmtArg *args, size_t nargs);
 #define FMT_BUFF(b, l, f, ...) FmtBuffer(b, l, f, FMT_ARGS_EXPAND(__VA_ARGS__))
+
+ErrorCode FmtWrite(Writer *w, const char *fmt, const FmtArg *args,
+    size_t nargs);
+#define FMT_WRITE(w, f, ...) FmtWrite(w, f, FMT_ARGS_EXPAND(__VA_ARGS__))
 
 #endif // IDIOM_FORMAT_H
