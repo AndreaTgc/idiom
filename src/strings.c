@@ -181,6 +181,13 @@ size_t StrFind(Str s, Str needle)
   return s.size;
 }
 
+size_t StrFindChar(Str s, char c)
+{
+  size_t i = 0;
+  for (; i < s.size; i++) { if (s.data[i] == c) { break; } }
+  return i;
+}
+
 Str StrCutStr(Str *s, Str separator)
 {
   size_t at = separator.size > 0 ? StrFind(*s, separator) : s->size;

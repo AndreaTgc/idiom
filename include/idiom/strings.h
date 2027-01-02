@@ -104,6 +104,10 @@ Str StrCut(Str *s, char c);
 // An empty needle is found at 0.
 size_t StrFind(Str s, Str needle);
 
+// Tries to find a char inside a string view, returns a value equal to s.size if
+// the char is not found
+size_t StrFindChar(Str s, char c);
+
 // Like StrCut, but the separator is a string: returns what comes before it and
 // leaves in s what comes after. If it isn't there (or is empty), returns
 // everything and leaves s empty.

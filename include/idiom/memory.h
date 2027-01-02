@@ -18,6 +18,7 @@ int MemoryCompare(const void *p1, const void *p2, size_t bytes);
 
 // Checks if two memory regions are equal, same as using memcmp(...) == 0
 bool MemoryEq(const void *p1, const void *p2, size_t bytes);
+#define STRUCT_EQ(a, b) MemoryEq(a, b, sizeof(*(a)))
 
 // Copies a bytes slice into another location, it assumes that dst has enough
 // space to hold the number of bytes requested to be copied.
@@ -27,6 +28,7 @@ void *MemoryCopy(void *dst, const void *src, size_t bytes);
 
 // Pretty much the same as memory copy but safe for overlapping memory regions
 void *MemoryMove(void *dst, const void *src, size_t bytes);
+#define STRUCT_MOVE(dst, src) MemoryMove(dst, src, sizeof(*(dst)))
 
 // Sets all the bytes inside the slice to a desired value
 void MemorySet(void *dst, unsigned char val, size_t bytes);
@@ -102,8 +104,8 @@ static inline size_t ArenaCheckpoint(Arena *arena)
   ASSERT(arena != NULL); return arena->used;
 }
 
-// Sends the arena back to a valid marker, ideally this would use a marker that
-// is less than the current internal one
+// Sends the arena back to a valid marker, the marker has to be lower or equal
+// to the current number of commited bytes
 static inline void ArenaBackTo(Arena *arena, size_t marker)
 {
   ASSERT(arena != NULL && marker <= arena->used); arena->used = marker;
